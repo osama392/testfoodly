@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f3">
+  <title>Foodly – اكتشف أفضل المطاعم في الأردن</title>
+  <meta name="description" content="دليل أردني للمطاعم مبني على تقييمات الزوار الحقيقية. ابحث حسب المحافظة، تصفّح المنيو والصور، وشارك تجربتك.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="min-h-screen bg-cream" data-page="home">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:right-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-forest focus:px-4 focus:py-2 focus:text-white">تخطَّ إلى المحتوى</a>
+  <header id="site-header" class="sticky top-0 z-40 border-b border-line/80 bg-cream/85 backdrop-blur-md"></header>
+
+  <main id="main">
+    <!-- ========== الواجهة (Hero) ========== -->
+    <section class="relative overflow-hidden">
+      <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-8 pt-6 sm:gap-12 sm:px-6 sm:pb-10 sm:pt-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:px-8 lg:pb-16 lg:pt-16">
+        <div class="relative z-10">
+          <p class="mb-5 inline-flex items-center gap-2.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] text-ink/80 sm:mb-6 sm:text-sm">
+            <span data-flag="h-3 w-6"></span> من عمّان إلى العقبة، <span id="hero-count"></span> مطعمًا بتقييمات الزوار
+          </p>
+          <h1 class="text-[40px] font-bold leading-[1.25] min-[400px]:text-[44px] sm:text-6xl sm:leading-[1.2] lg:text-[68px]">اكتشف أفضل المطاعم في الأردن</h1>
+          <p class="mt-4 max-w-lg text-lg text-ink/75 sm:mt-5 sm:text-xl">تجارب حقيقية، تقييمات صادقة، ومطاعم تستحق التجربة.</p>
+          <div class="mt-7 flex flex-wrap items-center gap-3 sm:mt-8">
+            <button type="button" data-scroll="explore" class="inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors duration-150 bg-leaf text-white hover:bg-forest h-13 px-7 text-base">اكتشف المطاعم</button>
+            <a href="add-restaurant.html" class="inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors duration-150 text-leaf hover:bg-pista-light h-13 px-7 text-base"><span data-icon="store" class="size-5"></span> عندك مطعم؟</a>
+          </div>
+        </div>
+
+        <!-- الأقواس: ثلاث صور على شكل باب مقوّس -->
+        <div class="relative mx-auto grid w-full max-w-[560px] grid-cols-3 items-end gap-3 sm:gap-4">
+          <div class="hero-arch arch overflow-hidden bg-pista-light shadow-lift" style="height: min(62vw, 340px)" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=500&q=70" alt="" class="size-full object-cover" data-photo data-cls="size-full">
+          </div>
+          <div class="hero-arch arch overflow-hidden bg-pista-light shadow-lift" style="height: min(82vw, 440px)" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=600&q=70" alt="" class="size-full object-cover" data-photo data-cls="size-full">
+          </div>
+          <div class="hero-arch arch overflow-hidden bg-pista-light shadow-lift" style="height: min(70vw, 380px)" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=500&q=70" alt="" class="size-full object-cover" data-photo data-cls="size-full">
+          </div>
+          <div id="featured"></div>
+        </div>
+      </div>
+
+      <!-- ========== البحث ========== -->
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <form id="hero-search" class="relative z-10 mt-6 rounded-[28px] bg-forest p-2.5 shadow-lift sm:p-3 lg:mt-4">
+          <div class="grid gap-2 md:grid-cols-[1.5fr_1fr_auto]">
+            <label class="relative block">
+              <span class="sr-only">اسم المطعم</span>
+              <span data-icon="search" class="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-muted"></span>
+              <input id="hero-q" type="search" enterkeyhint="search" placeholder="ابحث باسم المطعم، مثل: البيادر" class="field h-14 !rounded-[20px] !border-0 pr-12 text-base">
+            </label>
+            <label class="relative block">
+              <span class="sr-only">المحافظة</span>
+              <span data-icon="mapPin" class="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-muted"></span>
+              <select id="hero-gov" class="field h-14 !rounded-[20px] !border-0 pr-12 text-base"></select>
+            </label>
+            <button type="submit" class="h-14 rounded-[20px] bg-pista px-8 text-base font-bold text-forest transition-colors hover:bg-pista-soft">ابحث</button>
+          </div>
+        </form>
+        <div class="no-scrollbar rail -mx-4 mt-4 flex items-center gap-2 overflow-x-auto whitespace-nowrap px-4 text-sm sm:mx-0 sm:flex-wrap sm:px-0">
+          <span class="shrink-0 text-muted">تصفّح سريع:</span>
+          <span id="quick-govs" class="contents"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== أفضل المطاعم (ترتيب حقيقي، لذلك مرقّم) ========== -->
+    <section id="top" class="mx-auto mt-12 max-w-7xl sm:mt-16 scroll-mt-24 px-4 sm:px-6 lg:px-8">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <h2 class="text-[28px] font-bold leading-tight sm:text-4xl">أفضل المطاعم في <span id="top-where">الأردن</span></h2>
+          <p class="mt-1 text-muted">مرتبة حسب متوسط تقييمات الزوار.</p>
+        </div>
+        <button type="button" data-scroll="explore" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors duration-150 text-leaf hover:bg-pista-light h-11 px-3 text-[15px] sm:px-5">عرض الكل</button>
+      </div>
+      <div id="top-list"></div>
+    </section>
+
+    <!-- ========== كل المطاعم ========== -->
+    <section id="explore" class="mx-auto mt-14 max-w-7xl sm:mt-20 scroll-mt-24 px-4 sm:px-6 lg:px-8">
+      <h2 class="text-[28px] font-bold leading-tight sm:text-4xl">استكشف المطاعم</h2>
+      <p id="explore-sub" class="mb-6 mt-1 text-muted"></p>
+      <div id="explore-box"></div>
+    </section>
+
+    <!-- ========== لأصحاب المطاعم ========== -->
+    <section class="mx-auto mt-16 max-w-7xl px-4 sm:mt-24 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-8 overflow-hidden rounded-[28px] bg-pista-light p-6 sm:rounded-[32px] sm:p-12 lg:grid-cols-[1.3fr_1fr]">
+        <div>
+          <h2 class="text-[28px] font-bold leading-tight sm:text-4xl">عندك مطعم؟ خلّي الناس تلاقيه.</h2>
+          <p class="mt-3 max-w-xl text-base text-ink/75 sm:text-lg">قدّم معلومات مطعمك وصوره والمنيو في أربع خطوات. يراجع فريق Foodly الطلب، وبعد الموافقة يظهر مطعمك في نتائج البحث لمحافظتك.</p>
+          <a href="add-restaurant.html" class="mt-6 inline-flex w-full items-center sm:mt-7 sm:w-auto justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors duration-150 bg-leaf text-white hover:bg-forest h-13 px-7 text-base">أضف مطعمك</a>
+        </div>
+        <ol class="space-y-3">
+          <li class="flex items-center gap-3.5 rounded-2xl bg-white/80 px-4 py-3 sm:gap-4 sm:px-5 sm:py-3.5"><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-leaf font-display text-sm font-bold text-white">1</span><span class="font-medium text-forest">عبّئ معلوماتك ومعلومات المطعم</span></li>
+          <li class="flex items-center gap-3.5 rounded-2xl bg-white/80 px-4 py-3 sm:gap-4 sm:px-5 sm:py-3.5"><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-leaf font-display text-sm font-bold text-white">2</span><span class="font-medium text-forest">ارفع المنيو والصور</span></li>
+          <li class="flex items-center gap-3.5 rounded-2xl bg-white/80 px-4 py-3 sm:gap-4 sm:px-5 sm:py-3.5"><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-leaf font-display text-sm font-bold text-white">3</span><span class="font-medium text-forest">يراجع فريق Foodly الطلب</span></li>
+          <li class="flex items-center gap-3.5 rounded-2xl bg-white/80 px-4 py-3 sm:gap-4 sm:px-5 sm:py-3.5"><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-leaf font-display text-sm font-bold text-white">4</span><span class="font-medium text-forest">يظهر مطعمك للزوار</span></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer" class="mt-24 border-t border-line bg-cream-2"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/explore.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

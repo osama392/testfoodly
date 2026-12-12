@@ -1,0 +1,431 @@
+/* Foodly – البيانات التجريبية (مطاعم، مستخدمون، تقييمات، طلبات، بلاغات) */
+const img = (id, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70`;
+const P = {
+    grill: "1555939594-58d7cb561ad1",
+    plate: "1504674900247-0877df9cc836",
+    steak: "1600891964092-4316c288032e",
+    ribs: "1544025162-d76694265947",
+    feast: "1476224203421-9ac39bcb3327",
+    soup: "1547592180-85f173990554",
+    salad1: "1540189549336-e6e99c3679fe",
+    salad2: "1512621776951-a57141f2eefd",
+    bowl: "1546069901-ba9599a7e63c",
+    pizza1: "1513104890138-7c749659a591",
+    pizza2: "1565299624946-b28f40a0ae38",
+    pasta1: "1473093295043-cdd812d0e601",
+    pasta2: "1621996346565-e3dbc646d9a9",
+    burger1: "1568901346375-23c9450c58cd",
+    burger2: "1550547660-d9450f859349",
+    burger3: "1571091718767-18b5b1457add",
+    fries: "1573080496219-bb080dd4f877",
+    coffee1: "1509042239860-f550ce710b93",
+    coffee2: "1495474472287-4d71bcdd2085",
+    cafe1: "1501339847302-ac426a4a7cbb",
+    cafe2: "1554118811-1e0d58224f24",
+    cafe3: "1445116572660-236099ec97a0",
+    donut: "1551024601-bec78aea704b",
+    berries: "1488477181946-6428a0291777",
+    icecream: "1563805042-7684c019e1cb",
+    cake: "1578985545062-69928b1d9587",
+    fish: "1519708227418-c8fd9a32b7a2",
+    int1: "1517248135467-4c7edcad34c4",
+    int2: "1414235077428-338989a2e8c0",
+    int3: "1559339352-11d035aa65de",
+    int4: "1552566626-52f8b828add9",
+    int5: "1466978913421-dad2ebd01d17",
+    int6: "1590846406792-0adc7f938f1d",
+    int7: "1424847651672-bf20a4b0982b",
+    int8: "1514933651103-005eec06c04b",
+};
+const governorates = [
+    { id: "amman", label: "عمّان" },
+    { id: "zarqa", label: "الزرقاء" },
+    { id: "irbid", label: "إربد" },
+    { id: "balqa", label: "البلقاء" },
+    { id: "mafraq", label: "المفرق" },
+    { id: "jerash", label: "جرش" },
+    { id: "ajloun", label: "عجلون" },
+    { id: "madaba", label: "مادبا" },
+    { id: "karak", label: "الكرك" },
+    { id: "tafilah", label: "الطفيلة" },
+    { id: "maan", label: "معان" },
+    { id: "aqaba", label: "العقبة" },
+];
+const cuisines = [
+    { id: "arabic", label: "مطاعم عربية" },
+    { id: "italian", label: "مطاعم إيطالية" },
+    { id: "fast", label: "وجبات سريعة" },
+    { id: "cafe", label: "مقاهي وكافيهات" },
+    { id: "sweets", label: "حلويات" },
+];
+const menuCategories = [
+    { id: "mains", label: "الأطباق الرئيسية" },
+    { id: "starters", label: "المقبلات" },
+    { id: "salads", label: "السلطات" },
+    { id: "drinks", label: "المشروبات" },
+    { id: "desserts", label: "الحلويات" },
+];
+const menus = {
+    arabic: {
+        mains: [
+            { name: "منسف بلدي", desc: "لحم بلدي مطبوخ بالجميد الكركي، يقدّم على الأرز والشراك مع اللوز والصنوبر.", price: 9.5, img: img(P.feast, 400) },
+            { name: "مقلوبة دجاج", desc: "أرز بالبهارات مع الباذنجان والزهرة المقلية والدجاج، تُقلب أمامك على الطاولة.", price: 7.25, img: img(P.plate, 400) },
+            { name: "مشاوي مشكّلة", desc: "شيش طاووق وكباب وريش غنم على الفحم، مع خبز الطابون والبصل بالسماق.", price: 12, img: img(P.grill, 400) },
+            { name: "زرب الحجّار", desc: "لحم ودجاج مطبوخ ببطء تحت الأرض لساعات على الطريقة البدوية.", price: 11 },
+        ],
+        starters: [
+            { name: "حمص بالطحينة", desc: "حمص ناعم مع زيت زيتون أردني وحبات حمص كاملة.", price: 1.75 },
+            { name: "متبل باذنجان", desc: "باذنجان مشوي على الفحم مع الطحينة والليمون.", price: 1.75 },
+            { name: "كبة مقلية", desc: "أربع حبات محشوة باللحم والصنوبر.", price: 3 },
+            { name: "فتّة حمص", desc: "خبز محمص ولبن بالثوم والسمنة البلدية.", price: 2.5, img: img(P.soup, 400) },
+        ],
+        salads: [
+            { name: "فتوش", desc: "خضار موسمية وخبز محمص ودبس رمان.", price: 2.5, img: img(P.salad1, 400) },
+            { name: "تبولة", desc: "بقدونس مفروم يدويًا مع البرغل الناعم والليمون.", price: 2.25 },
+            { name: "سلطة عربية", desc: "بندورة وخيار وبصل بالنعنع وزيت الزيتون.", price: 1.5 },
+        ],
+        drinks: [
+            { name: "ليمون بالنعنع", desc: "عصير طازج يُحضّر عند الطلب.", price: 2 },
+            { name: "شاي بالميرمية", desc: "إبريق لشخصين.", price: 1.5 },
+            { name: "قهوة سادة", desc: "قهوة عربية بالهيل تُصب من الدلة.", price: 1 },
+        ],
+        desserts: [
+            { name: "كنافة نابلسية", desc: "جبنة عكاوي وشعيرية ناعمة بالقطر.", price: 2.5 },
+            { name: "هيطلية", desc: "مهلبية بماء الورد مع القطر والفستق الحلبي.", price: 2 },
+        ],
+    },
+    italian: {
+        mains: [
+            { name: "بيتزا مارغريتا", desc: "عجينة مخمّرة 48 ساعة، صلصة بندورة وموتزاريلا وريحان.", price: 7, img: img(P.pizza1, 400) },
+            { name: "بيتزا الزعتر الأخضر", desc: "زعتر بلدي وجبنة نابلسية وزيت زيتون، لمسة أردنية على الفرن الحجري.", price: 7.5, img: img(P.pizza2, 400) },
+            { name: "سباغيتي كاربونارا", desc: "صفار بيض وجبنة بيكورينو ولحم مقدد بقري.", price: 8.5, img: img(P.pasta1, 400) },
+            { name: "ريزوتو الفطر", desc: "أرز أربوريو مع الفطر البري والبارميزان.", price: 9 },
+        ],
+        starters: [
+            { name: "بروسكيتا", desc: "خبز محمص مع البندورة والثوم والريحان.", price: 3.5 },
+            { name: "كرات الموتزاريلا", desc: "مقلية ومقدمة مع صلصة المارينارا.", price: 4 },
+        ],
+        salads: [
+            { name: "سلطة كابريزي", desc: "موتزاريلا طازجة وبندورة وريحان.", price: 5, img: img(P.salad2, 400) },
+            { name: "سلطة سيزر", desc: "خس روماني وخبز محمص وصلصة سيزر.", price: 4.5 },
+        ],
+        drinks: [
+            { name: "ليموناضة إيطالية", desc: "ليمون وريحان وماء فوار.", price: 2.75 },
+            { name: "إسبريسو", desc: "تحميص متوسط.", price: 1.75 },
+        ],
+        desserts: [
+            { name: "تيراميسو", desc: "بسكويت مغموس بالإسبريسو وكريمة الماسكاربوني.", price: 4, img: img(P.cake, 400) },
+            { name: "بانا كوتا", desc: "مع صلصة التوت الأحمر.", price: 3.5 },
+        ],
+    },
+    fast: {
+        mains: [
+            { name: "برغر كلاسيك", desc: "لحم بقري طازج 150 غرام مع الشيدر والمخلل.", price: 4.5, img: img(P.burger1, 400) },
+            { name: "برغر الحارة", desc: "قطعتان من اللحم مع صلصة الشطة الحلبية والبصل المكرمل.", price: 6, img: img(P.burger2, 400) },
+            { name: "شاورما عربي", desc: "شاورما دجاج مقطّعة مع الثومية والبطاطا والمخلل.", price: 3.5 },
+            { name: "كرسبي تشكن", desc: "صدر دجاج مقرمش مع كول سلو.", price: 4.25, img: img(P.burger3, 400) },
+        ],
+        starters: [
+            { name: "بطاطا مقلية", desc: "مقطعة يدويًا مع ملح البحر.", price: 1.5, img: img(P.fries, 400) },
+            { name: "حلقات البصل", desc: "مع صلصة الرانش.", price: 2 },
+        ],
+        salads: [{ name: "كول سلو", desc: "ملفوف وجزر بصلصة خفيفة.", price: 1.25 }],
+        drinks: [
+            { name: "ميلك شيك فانيلا", desc: "آيس كريم فانيلا وحليب كامل الدسم.", price: 2.75 },
+            { name: "مشروب غازي", desc: "علبة باردة.", price: 0.75 },
+        ],
+        desserts: [{ name: "براوني", desc: "دافئ مع صلصة الشوكولاتة.", price: 2.25 }],
+    },
+    cafe: {
+        mains: [
+            { name: "منقوشة زعتر", desc: "على الصاج مع زيت زيتون، تُقدّم مع الخضار.", price: 1.75 },
+            { name: "كرواسون حلّوم", desc: "حلّوم مشوي وبندورة وجرجير.", price: 3.25 },
+            { name: "شكشوكة", desc: "بيض في صلصة البندورة والفلفل مع خبز الطابون.", price: 3.5, img: img(P.bowl, 400) },
+        ],
+        starters: [{ name: "لبنة بالزيت", desc: "مع الزيتون والنعنع المجفف.", price: 2.25 }],
+        salads: [{ name: "سلطة الكينوا", desc: "كينوا وأفوكادو ورمان وصلصة الحمضيات.", price: 4.5, img: img(P.salad2, 400) }],
+        drinks: [
+            { name: "سبانش لاتيه", desc: "إسبريسو مزدوج وحليب مكثف.", price: 3, img: img(P.coffee1, 400) },
+            { name: "V60", desc: "حبوب إثيوبية مختصة، تحضير يدوي.", price: 3.5, img: img(P.coffee2, 400) },
+            { name: "قهوة تركية", desc: "مع الهيل، تقدّم مع قطعة راحة.", price: 1.5 },
+            { name: "ماتشا لاتيه", desc: "ماتشا ياباني مع حليب الشوفان.", price: 3.75 },
+        ],
+        desserts: [
+            { name: "تشيز كيك الفستق", desc: "بطبقة كريمة الفستق الحلبي.", price: 3.5 },
+            { name: "كوكيز", desc: "شوكولاتة داكنة وملح البحر.", price: 1.5 },
+        ],
+    },
+    sweets: {
+        mains: [
+            { name: "كنافة خشنة", desc: "على الحطب، جبنة نابلسية منقوعة ومطاطة.", price: 2, img: img(P.berries, 400) },
+            { name: "كنافة ناعمة", desc: "بالسمنة البلدية والقطر الخفيف.", price: 2 },
+            { name: "بقلاوة مشكّلة", desc: "علبة ربع كيلو: فستق وكاجو وجوز.", price: 6, img: img(P.donut, 400) },
+        ],
+        starters: [{ name: "قطايف بالقشطة", desc: "حبة واحدة مقلية أو مشوية.", price: 0.5 }],
+        salads: [{ name: "سلطة فواكه", desc: "فواكه موسمية مع القشطة والعسل.", price: 2.5 }],
+        drinks: [
+            { name: "سحلب", desc: "بالقرفة وجوز الهند والمكسرات.", price: 1.75 },
+            { name: "عصير قصب", desc: "طازج.", price: 1.25 },
+        ],
+        desserts: [
+            { name: "بوظة عربية بالمستكة", desc: "مدقوقة يدويًا ومغطاة بالفستق.", price: 2, img: img(P.icecream, 400) },
+            { name: "مهلبية", desc: "بماء الزهر والفستق.", price: 1.5 },
+        ],
+    },
+};
+const maps = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+const raw = [
+    {
+        id: "al-bayader", name: "مطعم البيادر", governorate: "amman", area: "عبدون", cuisine: "arabic",
+        address: "شارع القاهرة، بجانب دوار عبدون، عمّان", mapsUrl: maps("عبدون عمان"),
+        cover: img(P.feast), gallery: [img(P.int2), img(P.grill), img(P.int1), img(P.salad1), img(P.int7)],
+        baseDist: [2, 2, 5, 22, 94], createdAt: "2025-03-14", hours: "12:00 ظهرًا – 12:00 منتصف الليل",
+        blurb: "مطبخ أردني تقليدي بجلسات خارجية تحت عرائش العنب. المنسف يوم الجمعة يستحق الحجز المسبق.",
+    },
+    {
+        id: "sufrat-jaddeh", name: "سفرة الجدة", governorate: "amman", area: "جبل اللويبدة", cuisine: "arabic",
+        address: "شارع باريس، ساحة باريس، اللويبدة، عمّان", mapsUrl: maps("Paris Square Weibdeh Amman"),
+        cover: img(P.plate), gallery: [img(P.int5), img(P.soup), img(P.int3), img(P.salad1)],
+        baseDist: [1, 3, 6, 30, 58], createdAt: "2025-06-02", hours: "9:00 صباحًا – 11:00 مساءً",
+        blurb: "بيت قديم في اللويبدة تحوّل إلى مطعم بيتي. الأكل كأنه من مطبخ ستك: مقلوبة وملوخية وورق عنب.",
+    },
+    {
+        id: "trattoria-dara", name: "تراتوريا دارة", governorate: "amman", area: "الصويفية", cuisine: "italian",
+        address: "شارع الوكالات، الصويفية، عمّان", mapsUrl: maps("Wakalat Street Amman"),
+        cover: img(P.pizza1), gallery: [img(P.int4), img(P.pasta1), img(P.pizza2), img(P.int8)],
+        baseDist: [3, 4, 12, 36, 51], createdAt: "2025-09-21", hours: "1:00 ظهرًا – 1:00 بعد منتصف الليل",
+        blurb: "فرن حجري وعجينة مخمّرة على مهل. جرّب بيتزا الزعتر الأخضر، فهي سبب الزيارة الثانية.",
+    },
+    {
+        id: "rainbow-cafe", name: "مقهى درج الرينبو", governorate: "amman", area: "جبل عمّان", cuisine: "cafe",
+        address: "شارع الرينبو، الدوار الأول، جبل عمّان", mapsUrl: maps("Rainbow Street Amman"),
+        cover: img(P.cafe1), gallery: [img(P.coffee1), img(P.cafe2), img(P.coffee2), img(P.cafe3)],
+        baseDist: [2, 3, 9, 41, 47], createdAt: "2025-11-08", hours: "8:00 صباحًا – 1:00 بعد منتصف الليل",
+        blurb: "شرفة تطل على وسط البلد. قهوة مختصة محمصة محليًا ومنقوشة زعتر على الصاج للفطور.",
+    },
+    {
+        id: "kunafa-sharq", name: "حلويات الشرق النابلسية", governorate: "zarqa", area: "شارع السعادة", cuisine: "sweets",
+        address: "شارع السعادة، وسط البلد، الزرقاء", mapsUrl: maps("الزرقاء شارع السعادة"),
+        cover: img(P.berries), gallery: [img(P.donut), img(P.icecream), img(P.cake), img(P.int6)],
+        baseDist: [1, 2, 4, 25, 102], createdAt: "2024-12-10", hours: "7:00 صباحًا – 2:00 بعد منتصف الليل",
+        blurb: "كنافة على الحطب منذ 1987. الطابور الطويل بعد صلاة الجمعة جزء من التجربة.",
+    },
+    {
+        id: "burger-hara", name: "برغر الحارة", governorate: "zarqa", area: "الزرقاء الجديدة", cuisine: "fast",
+        address: "شارع الملك عبدالله الثاني، الزرقاء الجديدة", mapsUrl: maps("الزرقاء الجديدة"),
+        cover: img(P.burger1), gallery: [img(P.burger2), img(P.fries), img(P.burger3), img(P.int8)],
+        baseDist: [6, 7, 18, 34, 29], createdAt: "2026-02-17", hours: "12:00 ظهرًا – 3:00 بعد منتصف الليل",
+        blurb: "برغر لحم طازج يُفرم يوميًا وصلصات بيتية. خيار ممتاز لسهرة الشباب.",
+    },
+    {
+        id: "sahl-horan", name: "مطعم سهل حوران", governorate: "irbid", area: "الحي الشرقي", cuisine: "arabic",
+        address: "شارع فلسطين، الحي الشرقي، إربد", mapsUrl: maps("Irbid Palestine Street"),
+        cover: img(P.grill), gallery: [img(P.int1), img(P.feast), img(P.salad1), img(P.int5)],
+        baseDist: [2, 3, 8, 28, 61], createdAt: "2025-01-27", hours: "11:00 صباحًا – 11:00 مساءً",
+        blurb: "مشاوي حورانية على الفحم وصحون مقبلات تملأ الطاولة. مناسب للعائلات والعزايم.",
+    },
+    {
+        id: "university-cafe", name: "كافيه شارع الجامعة", governorate: "irbid", area: "شارع الجامعة", cuisine: "cafe",
+        address: "شارع الجامعة، مقابل البوابة الشمالية لجامعة اليرموك، إربد", mapsUrl: maps("Yarmouk University Street Irbid"),
+        cover: img(P.coffee2), gallery: [img(P.cafe2), img(P.coffee1), img(P.cafe3), img(P.cafe1)],
+        baseDist: [3, 5, 14, 30, 22], createdAt: "2026-04-03", hours: "7:00 صباحًا – 12:00 منتصف الليل",
+        blurb: "مكان الدراسة المفضل لطلاب اليرموك. واي فاي سريع وقهوة بأسعار الطلاب.",
+    },
+    {
+        id: "beit-pizza", name: "بيتزا البيت", governorate: "irbid", area: "الحصن", cuisine: "italian",
+        address: "شارع الحصن الرئيسي، إربد", mapsUrl: maps("Al Husn Irbid"),
+        cover: img(P.pizza2), gallery: [img(P.pasta2), img(P.pizza1), img(P.int4)],
+        baseDist: [4, 6, 12, 20, 18], createdAt: "2026-06-11", hours: "1:00 ظهرًا – 12:00 منتصف الليل",
+        blurb: "بيتزا عائلية بأحجام كبيرة وعجينة رقيقة. التوصيل سريع داخل إربد.",
+    },
+    {
+        id: "marjan-fish", name: "سمك المرجان", governorate: "aqaba", area: "السوق القديم", cuisine: "arabic",
+        address: "شارع الملك حسين، قرب السوق القديم، العقبة", mapsUrl: maps("Aqaba old market"),
+        cover: img(P.fish), gallery: [img(P.int6), img(P.salad2), img(P.int3), img(P.plate)],
+        baseDist: [1, 2, 7, 26, 74], createdAt: "2025-04-19", hours: "12:00 ظهرًا – 12:00 منتصف الليل",
+        blurb: "تختار سمكتك من صيد اليوم في البحر الأحمر ويُشوى أمامك. صيادية العقبة هنا بأصولها.",
+    },
+    {
+        id: "red-sea-cafe", name: "مقهى البحر الأحمر", governorate: "aqaba", area: "الكورنيش", cuisine: "cafe",
+        address: "كورنيش العقبة، بجانب سارية العلم", mapsUrl: maps("Aqaba flagpole"),
+        cover: img(P.cafe3), gallery: [img(P.coffee1), img(P.cafe1), img(P.icecream)],
+        baseDist: [2, 4, 11, 25, 30], createdAt: "2026-07-25", hours: "9:00 صباحًا – 2:00 بعد منتصف الليل",
+        blurb: "جلسات على البحر مع غروب الشمس فوق خليج العقبة. العصائر الباردة أفضل من القهوة هنا.",
+    },
+    {
+        id: "fusaifisa", name: "مطعم فسيفساء", governorate: "madaba", area: "شارع الملك طلال", cuisine: "arabic",
+        address: "شارع الملك طلال، قرب كنيسة الخارطة، مادبا", mapsUrl: maps("Madaba St George church"),
+        cover: img(P.int7), gallery: [img(P.feast), img(P.int2), img(P.soup), img(P.salad1)],
+        baseDist: [1, 2, 6, 24, 66], createdAt: "2025-05-30", hours: "11:00 صباحًا – 11:00 مساءً",
+        blurb: "بيت حجري بأرضيات فسيفساء أصلية. خيار ممتاز بعد زيارة خارطة مادبا.",
+    },
+    {
+        id: "madaba-sweets", name: "حلويات مادبا الذهبية", governorate: "madaba", area: "وسط البلد", cuisine: "sweets",
+        address: "شارع اليرموك، وسط البلد، مادبا", mapsUrl: maps("Madaba downtown"),
+        cover: img(P.cake), gallery: [img(P.donut), img(P.berries), img(P.icecream)],
+        baseDist: [2, 2, 9, 22, 25], createdAt: "2026-08-14", hours: "8:00 صباحًا – 12:00 منتصف الليل",
+        blurb: "بقلاوة بالسمن البلدي وبوظة عربية مدقوقة يدويًا. العلب الجاهزة مناسبة للهدايا.",
+    },
+    {
+        id: "jerash-columns", name: "استراحة الأعمدة", governorate: "jerash", area: "قرب بوابة هادريان", cuisine: "arabic",
+        address: "الطريق الرئيسي، مقابل قوس هادريان، جرش", mapsUrl: maps("Hadrian's Arch Jerash"),
+        cover: img(P.int1), gallery: [img(P.grill), img(P.int5), img(P.salad1), img(P.feast)],
+        baseDist: [3, 3, 10, 33, 48], createdAt: "2025-08-09", hours: "10:00 صباحًا – 10:00 مساءً",
+        blurb: "غداء بعد جولة في المدينة الأثرية. مقبلات طازجة وخبز طابون يخبز أمامك.",
+    },
+    {
+        id: "karak-madafa", name: "مضافة الكرك", governorate: "karak", area: "قرب القلعة", cuisine: "arabic",
+        address: "شارع القلعة، الكرك", mapsUrl: maps("Karak Castle"),
+        cover: img(P.steak), gallery: [img(P.feast), img(P.int2), img(P.soup)],
+        baseDist: [1, 1, 4, 16, 41], createdAt: "2026-09-30", hours: "11:00 صباحًا – 10:00 مساءً",
+        blurb: "منسف بالجميد الكركي الأصلي على بعد خطوات من القلعة.",
+    },
+    {
+        id: "ajloun-terrace", name: "تراس عجلون", governorate: "ajloun", area: "عنجرة", cuisine: "cafe",
+        address: "طريق القلعة، عنجرة، عجلون", mapsUrl: maps("Ajloun castle"),
+        cover: img(P.cafe2), gallery: [img(P.coffee2), img(P.int3)],
+        baseDist: [0, 2, 3, 9, 14], createdAt: "2026-10-18", hours: "9:00 صباحًا – 10:00 مساءً",
+        blurb: "قهوة على الحطب بين أشجار السنديان، مع إطلالة على قلعة عجلون.",
+    },
+];
+const seedRestaurants = raw.map((r) => ({
+    ...r,
+    status: r.status ?? "approved",
+    menu: menus[r.cuisine],
+}));
+const seedUsers = [
+    { id: "u-me", username: "lina.h", fullName: "لينا حدّاد", email: "lina@example.jo", joinedAt: "2025-02-11", status: "active", role: "user" },
+    { id: "u-admin", username: "admin", fullName: "مدير المنصة", email: "admin@foodly.jo", joinedAt: "2024-11-01", status: "active", role: "admin" },
+    { id: "u-2", username: "omar_kh", fullName: "عمر الخطيب", email: "omar.kh@example.jo", joinedAt: "2025-01-04", status: "active", role: "user" },
+    { id: "u-3", username: "rahaf.z", fullName: "رهف الزعبي", email: "rahaf@example.jo", joinedAt: "2025-03-22", status: "active", role: "user" },
+    { id: "u-4", username: "yazan88", fullName: "يزن المجالي", email: "yazan88@example.jo", joinedAt: "2025-05-15", status: "active", role: "user" },
+    { id: "u-5", username: "dana.s", fullName: "دانة السعدي", email: "dana.s@example.jo", joinedAt: "2025-07-02", status: "active", role: "user" },
+    { id: "u-6", username: "mohd_abbadi", fullName: "محمد العبادي", email: "m.abbadi@example.jo", joinedAt: "2025-08-19", status: "suspended", role: "user" },
+    { id: "u-7", username: "sara.n", fullName: "سارة النابلسي", email: "sara.n@example.jo", joinedAt: "2025-10-30", status: "active", role: "user" },
+    { id: "u-8", username: "khaled.q", fullName: "خالد القضاة", email: "khaled.q@example.jo", joinedAt: "2026-01-12", status: "active", role: "user" },
+    { id: "u-9", username: "noor_t", fullName: "نور الطراونة", email: "noor.t@example.jo", joinedAt: "2026-03-08", status: "active", role: "user" },
+    { id: "u-10", username: "hamza.r", fullName: "حمزة الروسان", email: "hamza.r@example.jo", joinedAt: "2026-06-21", status: "active", role: "user" },
+];
+let rid = 0;
+const rv = (restaurantId, userId, rating, text, createdAt, images = []) => ({
+    id: `rv-${++rid}`, restaurantId, userId, rating, text, createdAt, images,
+});
+const seedReviews = [
+    rv("al-bayader", "u-2", 5, "الأكل كان طيب جدًا والخدمة ممتازة، والتجربة بشكل عام رائعة. المنسف مضبوط والجميد كركي أصلي.", "2026-11-22", [img(P.feast, 500)]),
+    rv("al-bayader", "u-3", 5, "جلسة العريشة بالمسا خيالية، والمقبلات طازجة. ننصح بالحجز يوم الجمعة لأنه بيكون زحمة كثير.", "2026-11-10"),
+    rv("al-bayader", "u-me", 4, "المشاوي ممتازة والأسعار معقولة لمنطقة عبدون. الانتظار كان طويل شوي على الطلب.", "2026-10-28", [img(P.grill, 500)]),
+    rv("al-bayader", "u-6", 1, "أسوأ مكان بالدنيا وكل اللي بشتغلوا فيه ما بيفهموا شي!!!", "2026-11-25"),
+    rv("sufrat-jaddeh", "u-4", 5, "ملوخية بتذكرني بأكل ستي الله يرحمها. المكان دافي والناس طيبين.", "2026-11-18"),
+    rv("sufrat-jaddeh", "u-me", 5, "أحلى فطور بلدي بعمّان: فول وحمص وبيض بالقاورما وشاي بالميرمية.", "2026-09-14", [img(P.soup, 500)]),
+    rv("sufrat-jaddeh", "u-7", 4, "الأكل ممتاز بس المكان صغير، الأفضل تيجي بكير.", "2026-08-03"),
+    rv("trattoria-dara", "u-5", 5, "بيتزا الزعتر فكرة عبقرية! العجينة خفيفة ومقرمشة.", "2026-11-20", [img(P.pizza2, 500)]),
+    rv("trattoria-dara", "u-8", 3, "الأكل زاكي بس الأسعار مرتفعة مقارنة بالكمية.", "2026-10-11"),
+    rv("trattoria-dara", "u-9", 2, "زرت المكان الأسبوع الماضي وكان مسكّر بالرغم إنه مكتوب مفتوح. المعلومات مش دقيقة.", "2026-11-27"),
+    rv("rainbow-cafe", "u-3", 5, "إطلالة الغروب على جبل القلعة ما بتتعوض، والسبانش لاتيه ممتاز.", "2026-11-05", [img(P.coffee1, 500)]),
+    rv("rainbow-cafe", "u-10", 4, "مكان حلو للقعدة مع الأصحاب، بس الموسيقى عالية شوي.", "2026-10-19"),
+    rv("rainbow-cafe", "u-me", 5, "قهوتهم المختصة من أحسن اللي جربتها بعمّان، والطاقم بيعرف شو بيقدّم.", "2026-07-30"),
+    rv("kunafa-sharq", "u-4", 5, "كنافة الحطب هون غير شكل، الجبنة مطاطة والقطر خفيف. بتستاهل الطابور.", "2026-11-15", [img(P.berries, 500)]),
+    rv("kunafa-sharq", "u-me", 5, "كل ما أنزل على الزرقاء لازم أمرق عليهم.", "2026-06-12"),
+    rv("burger-hara", "u-10", 4, "برغر الحارة حار زي ما بدي، والبطاطا مقرمشة.", "2026-11-01", [img(P.burger2, 500)]),
+    rv("burger-hara", "u-8", 2, "استنيت 40 دقيقة والطلب وصل بارد.", "2026-10-07"),
+    rv("burger-hara", "u-6", 1, "اشتروا كوبونات من صفحتي بخصم 70% على كل مطاعم الزرقاء، الرابط بالبايو.", "2026-11-26"),
+    rv("sahl-horan", "u-2", 5, "مشاوي على الفحم والمقبلات بتملّي الطاولة. أفضل عزومة عملناها بإربد.", "2026-11-12"),
+    rv("sahl-horan", "u-9", 4, "الأكل ممتاز والخدمة سريعة، بس المواقف قليلة.", "2026-09-25"),
+    rv("university-cafe", "u-9", 4, "قعدة دراسة ممتازة والأسعار مناسبة للطلاب.", "2026-10-30"),
+    rv("university-cafe", "u-5", 3, "القهوة عادية بس المكان مريح.", "2026-08-21"),
+    rv("beit-pizza", "u-8", 4, "البيتزا العائلية بتكفي خمس أشخاص، والتوصيل وصل بنص ساعة.", "2026-11-03"),
+    rv("marjan-fish", "u-7", 5, "السمك طازة من البحر، والصيادية ولا أطيب. الأسعار مرتفعة شوي بس بتستاهل.", "2026-11-08", [img(P.fish, 500)]),
+    rv("marjan-fish", "u-me", 5, "أفضل وجبة أكلناها برحلة العقبة.", "2026-05-02"),
+    rv("red-sea-cafe", "u-10", 4, "منظر البحر وقت الغروب بستاهل الزيارة، العصائر طازجة.", "2026-10-22"),
+    rv("fusaifisa", "u-3", 5, "المكان نفسه تحفة، أرضية فسيفساء حقيقية! والأكل بيتي ولذيذ.", "2026-11-11", [img(P.int7, 500)]),
+    rv("fusaifisa", "u-2", 4, "تجربة جميلة بعد زيارة كنيسة الخارطة.", "2026-09-02"),
+    rv("madaba-sweets", "u-7", 4, "البوظة العربية بالمستكة أطيب إشي عندهم.", "2026-10-02"),
+    rv("jerash-columns", "u-4", 4, "استراحة مثالية بعد الجولة بالآثار، خبز الطابون سخن وطازة.", "2026-10-15"),
+    rv("jerash-columns", "u-5", 3, "الأكل منيح بس الأسعار سياحية.", "2026-07-18"),
+    rv("karak-madafa", "u-4", 5, "منسف كركي على أصوله، الجميد من الكرك نفسها.", "2026-11-19"),
+    rv("ajloun-terrace", "u-9", 5, "قهوة على الحطب بين الشجر، جو ولا أروع بالخريف.", "2026-11-09"),
+];
+/** أطباق تجريبية لطلبات المطاعم: أول طبقين من كل قسم */
+const sampleDishes = (c) => Object.entries(menus[c]).flatMap(([cat, list]) => list.slice(0, 2).map((d) => ({ cat, ...d })));
+const seedRequests = [
+    {
+        id: "req-1041", ownerName: "باسل العمري", email: "basel@zaatarhouse.jo", restaurantName: "بيت الزعتر",
+        governorate: "amman", address: "شارع مكة، تقاطع شارع الجاردنز، عمّان", mapsUrl: maps("Mecca Street Amman"), cuisine: "arabic",
+        dishes: sampleDishes("arabic"),
+        photos: [img(P.int3, 600), img(P.plate, 600), img(P.salad1, 600)], submittedAt: "2026-11-29", status: "pending",
+    },
+    {
+        id: "req-1040", ownerName: "رنا الحمود", email: "rana@aqababites.jo", restaurantName: "قضمات العقبة",
+        governorate: "aqaba", address: "شارع الحمامات التونسية، العقبة", mapsUrl: maps("Aqaba Hammamat Tunisia street"), cuisine: "fast",
+        dishes: sampleDishes("fast"),
+        photos: [img(P.burger3, 600), img(P.fries, 600)], submittedAt: "2026-11-28", status: "pending",
+    },
+    {
+        id: "req-1039", ownerName: "طارق بني هاني", email: "tareq.bh@gmail.example", restaurantName: "قهوة عجلون الجبلية",
+        governorate: "ajloun", address: "طريق عين جنا، عجلون", mapsUrl: maps("Ain Janna Ajloun"), cuisine: "cafe",
+        dishes: sampleDishes("cafe"),
+        photos: [img(P.cafe2, 600), img(P.coffee2, 600)], submittedAt: "2026-11-26", status: "pending",
+    },
+    {
+        id: "req-1038", ownerName: "مها الخوالدة", email: "maha@salt-kitchen.jo", restaurantName: "مطبخ السلط القديم",
+        governorate: "balqa", address: "شارع الحمام، السلط", mapsUrl: maps("Hammam Street Salt"), cuisine: "arabic",
+        dishes: sampleDishes("arabic"),
+        photos: [img(P.int5, 600), img(P.feast, 600), img(P.soup, 600)], submittedAt: "2026-11-20", status: "pending",
+    },
+    {
+        id: "req-1036", ownerName: "علي الشرع", email: "ali@ajlounterrace.jo", restaurantName: "تراس عجلون",
+        governorate: "ajloun", address: "طريق القلعة، عنجرة، عجلون", mapsUrl: maps("Ajloun castle"), cuisine: "cafe",
+        photos: [img(P.cafe2, 600)], submittedAt: "2026-10-12", status: "approved", decidedAt: "2026-10-18", restaurantId: "ajloun-terrace",
+    },
+    {
+        id: "req-1033", ownerName: "سامر حداد", email: "samer@quickbite.example", restaurantName: "كويك بايت",
+        governorate: "mafraq", address: "المفرق", mapsUrl: "www.quickbite", cuisine: "fast",
+        photos: [], submittedAt: "2026-09-29", status: "rejected", decidedAt: "2026-10-02",
+        rejectionReason: "رابط الموقع على الخريطة غير صحيح والعنوان غير مكتمل. يرجى إعادة التقديم بعنوان تفصيلي ورابط Google Maps صالح.",
+    },
+];
+const seedReports = [
+    {
+        id: "rep-1", reviewId: "rv-4", reporterId: "u-3", reason: "offensive", reportedAt: "2026-11-26", status: "pending",
+        snapshot: { restaurantId: "al-bayader", userId: "u-6", rating: 1, text: "أسوأ مكان بالدنيا وكل اللي بشتغلوا فيه ما بيفهموا شي!!!", images: [] },
+        note: "إساءة مباشرة للموظفين بدون أي وصف للتجربة.",
+    },
+    {
+        id: "rep-2", reviewId: "rv-18", reporterId: "u-10", reason: "unrelated", reportedAt: "2026-11-26", status: "pending",
+        snapshot: { restaurantId: "burger-hara", userId: "u-6", rating: 1, text: "اشتروا كوبونات من صفحتي بخصم 70% على كل مطاعم الزرقاء، الرابط بالبايو.", images: [] },
+        note: "إعلان وليس تقييمًا.",
+    },
+    {
+        id: "rep-3", reviewId: "rv-10", reporterId: "u-5", reason: "misleading", reportedAt: "2026-11-28", status: "pending",
+        snapshot: { restaurantId: "trattoria-dara", userId: "u-9", rating: 2, text: "زرت المكان الأسبوع الماضي وكان مسكّر بالرغم إنه مكتوب مفتوح. المعلومات مش دقيقة.", images: [] },
+    },
+    {
+        id: "rep-4", reviewId: "rv-17", reporterId: "u-2", reason: "inappropriate", reportedAt: "2026-10-09", status: "kept", decidedAt: "2026-10-10",
+        snapshot: { restaurantId: "burger-hara", userId: "u-8", rating: 2, text: "استنيت 40 دقيقة والطلب وصل بارد.", images: [] },
+    },
+    {
+        id: "rep-5", reviewId: "rv-removed-1", reporterId: "u-7", reason: "language", reportedAt: "2026-09-14", status: "removed", decidedAt: "2026-09-14",
+        snapshot: { restaurantId: "sahl-horan", userId: "u-6", rating: 1, text: "[تعليق يحتوي على ألفاظ نابية، تم حذفه]", images: [] },
+    },
+];
+const reportReasons = [
+    { id: "offensive", label: "محتوى مسيء" },
+    { id: "language", label: "ألفاظ غير لائقة" },
+    { id: "misleading", label: "معلومات مضللة" },
+    { id: "unrelated", label: "تعليق غير متعلق بالمطعم" },
+    { id: "inappropriate", label: "محتوى غير مناسب" },
+];
+const seedSettings = {
+    siteName: "Foodly",
+    tagline: "اكتشف. تذوّق. قيّم.",
+    about: "دليل أردني للمطاعم يعتمد على تجارب الزوار الحقيقية، من عمّان إلى العقبة.",
+    email: "hello@foodly.jo",
+    phone: "+962 6 555 0142",
+    address: "شارع الملكة رانيا، عمّان، الأردن",
+    instagram: "foodly.jo",
+    facebook: "foodlyjo",
+    categories: cuisines.map((c) => ({ ...c, enabled: true })),
+    requireApproval: true,
+    allowReviewPhotos: true,
+    maxPhotosPerReview: 4,
+};
