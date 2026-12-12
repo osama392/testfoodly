@@ -2,6 +2,8 @@
 
 const restaurantId = param("id");
 let cat = "mains";          // قسم المنيو الظاهر
+let sort = "newest";        // ترتيب التعليقات
+let starFilter = 0;         // 0 = كل التقييمات
 let built = false;          // هل رُسم هيكل الصفحة؟
 
 function getRestaurant() {
@@ -54,7 +56,7 @@ function build(r) {
           <div class="flex items-center gap-2.5">${icon("clock", "size-[18px] shrink-0 text-leaf")}<dt class="sr-only">ساعات العمل</dt><dd>${esc(r.hours)}</dd></div>
         </dl>
         <div class="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap">
-          <a href="${reviewsUrl(r.id)}#review-form" class="${btn("primary", "lg")}">أضف تقييمك</a>
+          <a href="${addReviewUrl(r.id)}" class="${btn("primary", "lg")}">أضف تقييمك</a>
           <a href="${esc(r.mapsUrl)}" target="_blank" rel="noreferrer" class="${btn("outline", "lg")}">${icon("map", "size-[18px]")} الخريطة</a>
         </div>
       </div>
@@ -69,7 +71,7 @@ function build(r) {
         <li><a href="#gallery" class="flex min-h-10 items-center whitespace-nowrap rounded-full px-4 py-2 text-ink/75 hover:bg-pista-light hover:text-forest">الصور</a></li>
         <li><a href="#menu" class="flex min-h-10 items-center whitespace-nowrap rounded-full px-4 py-2 text-ink/75 hover:bg-pista-light hover:text-forest">المنيو</a></li>
         <li><a href="#location" class="flex min-h-10 items-center whitespace-nowrap rounded-full px-4 py-2 text-ink/75 hover:bg-pista-light hover:text-forest">الموقع</a></li>
-        <li><a href="${reviewsUrl(r.id)}" id="nav-reviews" class="flex min-h-10 items-center whitespace-nowrap rounded-full px-4 py-2 text-ink/75 hover:bg-pista-light hover:text-forest"></a></li>
+        <li><a href="#reviews" id="nav-reviews" class="flex min-h-10 items-center whitespace-nowrap rounded-full px-4 py-2 text-ink/75 hover:bg-pista-light hover:text-forest"></a></li>
       </ul>
     </nav>
 
@@ -103,13 +105,31 @@ function build(r) {
       </div>
     </section>
 
-    <!-- ========== التقييمات (ملخص، والصفحة الكاملة في reviews.html) ========== -->
+    <!-- ========== التقييمات ========== -->
     <section id="reviews" class="scroll-mt-32 pt-12 sm:scroll-mt-36 sm:pt-16">
       <div class="flex flex-wrap items-end justify-between gap-4">
-        <div><h2 class="text-2xl font-bold sm:text-3xl">التقييمات</h2><p id="reviews-sub" class="mt-1 text-muted"></p></div>
-        <a href="${reviewsUrl(r.id)}" class="${btn("secondary")}">كل التقييمات وأضف تقييمك ${icon("chevronLeft", "size-4")}</a>
+        <h2 class="text-2xl font-bold sm:text-3xl">التقييمات</h2>
+        <a href="${addReviewUrl(r.id)}" class="${btn("primary")}">${icon("pencil", "size-4")} أضف تقييمك</a>
       </div>
-      <div id="reviews-peek" class="mt-6"></div>
+      <div class="mt-6 grid gap-8 lg:grid-cols-[340px_1fr]">
+        <aside class="lg:sticky lg:top-40 lg:self-start">
+          <div id="summary" class="rounded-3xl border border-line bg-white p-5 sm:p-6"></div>
+        </aside>
+        <div id="reviews-list" class="scroll-mt-40">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p id="list-head" class="text-muted"></p>
+            <label class="flex items-center gap-2 text-sm">
+              <span class="text-muted">ترتيب:</span>
+              <select id="sort" class="field !w-auto !py-2 text-sm">
+                <option value="newest">الأحدث</option>
+                <option value="highest">الأعلى تقييمًا</option>
+                <option value="lowest">الأقل تقييمًا</option>
+              </select>
+            </label>
+          </div>
+          <div id="list"></div>
+        </div>
+      </div>
     </section>`;
 
   // الأحداث (تفويض)
@@ -121,7 +141,19 @@ function build(r) {
     if (z) return openLightbox(r.name, [z.dataset.zoom]);
     const c = e.target.closest("[data-cat]");
     if (c) { cat = c.dataset.cat; return renderMenu(getRestaurant()); }
+    const sf = e.target.closest("[data-star-filter]");
+    if (sf) { const n = +sf.dataset.starFilter; starFilter = starFilter === n ? 0 : n; return renderReviews(getRestaurant()); }
+    if (e.target.closest("[data-show-all]")) { starFilter = 0; return renderReviews(getRestaurant()); }
+    const rep = e.target.closest("[data-report]");
+    if (rep) return openReportDialog(state.reviews.find((x) => x.id === rep.dataset.report));
+    const ed = e.target.closest("[data-edit]");
+    if (ed) return editReview(state.reviews.find((x) => x.id === ed.dataset.edit));
+    const del = e.target.closest("[data-delete]");
+    if (del) return deleteReview(state.reviews.find((x) => x.id === del.dataset.delete));
   });
+  $("#sort").addEventListener("change", (e) => { sort = e.target.value; renderReviews(getRestaurant()); });
+  // الرجوع من صفحة إضافة التقييم: الصفحة تُرسم بالـ JS فنمرّر للقسم بعد الرسم
+  if (location.hash === "#reviews") setTimeout(() => scrollToId("reviews-list"), 60);
 }
 
 /* ---------- الأجزاء المتغيرة ---------- */
@@ -166,13 +198,67 @@ function renderMenu(r) {
     : `<p class="mt-6 rounded-2xl bg-cream-2 px-5 py-4 text-muted">لم يُدخل صاحب المطعم أطباق المنيو بعد.</p>`}`;
 }
 
-/** آخر تقييمين فقط، والباقي في صفحة التقييمات */
+/* ---------- الأجزاء المتغيرة ---------- */
 function renderReviews(r) {
   const s = Store.stats(r.id);
-  const latest = state.reviews.filter((x) => x.restaurantId === r.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 2);
-  $("#reviews-sub").textContent = s.count ? `${s.avg.toFixed(1)} من 5، بناءً على ${reviewsWord(s.count)}` : "لا تقييمات بعد";
-  $("#reviews-peek").innerHTML = latest.length
-    ? `<div class="grid gap-4 lg:grid-cols-2">${latest.map((x) => reviewCard(x)).join("")}</div>`
-    : emptyState({ iconName: "message", title: "لا توجد تعليقات مكتوبة بعد", body: "كن أول من يكتب عن تجربته في هذا المطعم.",
-        action: `<a href="${reviewsUrl(r.id)}#review-form" class="${btn()}">أضف تقييمك</a>` });
+
+  // ملخص التقييم وتوزيع النجوم
+  $("#summary").innerHTML = `
+    <div class="flex items-center gap-4">
+      <span class="font-display text-6xl font-bold leading-none text-forest">${s.count ? s.avg.toFixed(1) : "–"}</span>
+      <div>${stars(s.avg, 18)}<p class="mt-1 text-sm text-muted">من 5، بناءً على ${reviewsWord(s.count)}</p></div>
+    </div>
+    <div class="mt-5 space-y-1.5">
+      ${[5, 4, 3, 2, 1].map((n) => {
+        const pct = s.count ? (s.dist[n - 1] / s.count) * 100 : 0;
+        const on = starFilter === n;
+        return `<button type="button" data-star-filter="${n}" aria-pressed="${on}"
+          class="flex w-full items-center gap-3 rounded-lg px-1.5 py-1 text-sm transition-colors ${on ? "bg-pista-light" : "hover:bg-cream-2"}">
+          <span class="w-14 text-start text-ink/80">${n} نجوم</span>
+          <span class="h-2 flex-1 overflow-hidden rounded-full bg-cream-2"><span class="block h-full rounded-full bg-star" style="width:${pct}%"></span></span>
+          <span class="w-9 text-end tabular-nums text-muted">${Math.round(pct)}%</span>
+        </button>`;
+      }).join("")}
+    </div>
+    <p class="mt-3 text-xs text-muted">اضغط على صف لعرض التعليقات بهذا التقييم فقط.</p>`;
+
+  // قائمة التعليقات
+  const cmp = {
+    newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
+    highest: (a, b) => b.rating - a.rating || b.createdAt.localeCompare(a.createdAt),
+    lowest: (a, b) => a.rating - b.rating || b.createdAt.localeCompare(a.createdAt),
+  };
+  const live = state.reviews.filter((x) => x.restaurantId === r.id);
+  const list = live.filter((x) => !starFilter || x.rating === starFilter).sort(cmp[sort]);
+  $("#sort").value = sort;
+  $("#list-head").innerHTML =
+    (live.length ? `${list.length} من تعليقات الزوار${starFilter ? ` بتقييم ${starFilter} نجوم` : ""}` : "") +
+    (starFilter ? ` <button type="button" data-show-all class="ms-2 font-semibold text-leaf hover:underline">عرض الكل</button>` : "");
+  $("#list").innerHTML = list.length
+    ? `<div class="space-y-4">${list.map((x) => reviewCard(x, { canReport: true, editable: true })).join("")}</div>`
+    : emptyState({
+        iconName: "message",
+        title: starFilter ? `لا توجد تعليقات بتقييم ${starFilter} نجوم` : "لا توجد تعليقات مكتوبة بعد",
+        body: starFilter ? "اختر تقييمًا آخر أو اعرض كل التعليقات." : "كن أول من يكتب عن تجربته في هذا المطعم.",
+      });
+}
+
+/* ---------- تعديل وحذف تقييم الزائر (من نفس المتصفح) ---------- */
+
+function editReview(review) {
+  const m = openModal({ title: "تعديل تقييمك", body: "<div data-form></div>" });
+  mountReviewForm($("[data-form]", m.el), {
+    initial: review,
+    submitLabel: "احفظ التعديلات",
+    onCancel: m.close,
+    onSubmit: (d) => { m.close(); Store.updateReview(review.id, d); toast("حُفظت التعديلات على تقييمك"); },
+  });
+}
+
+function deleteReview(review) {
+  confirmDialog({
+    title: "حذف التقييم؟", confirmLabel: "احذف التقييم",
+    body: "سيُحذف تقييمك مع صوره، ويُعاد حساب تقييم المطعم. لا يمكن التراجع عن الحذف.",
+    onConfirm: () => { Store.deleteReview(review.id); toast("حُذف تقييمك"); },
+  });
 }

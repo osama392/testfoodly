@@ -220,7 +220,7 @@ const isMapsUrl = (v) =>
   /^https?:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(v.trim());
 const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join(" ");
 const restaurantUrl = (id) => `restaurant.html?id=${encodeURIComponent(id)}`;
-const reviewsUrl = (id) => `reviews.html?id=${encodeURIComponent(id)}`;
+const addReviewUrl = (id) => `add-review.html?id=${encodeURIComponent(id)}`;
 const param = (k) => new URLSearchParams(location.search).get(k);
 const go = (url) => { location.href = url; };
 const scrollToId = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -670,7 +670,6 @@ function paintStatic() {
 const NAV_LINKS = [
   { href: "index.html", label: "الرئيسية", page: "home", icon: "house" },
   { href: "restaurants.html", label: "استكشف المطاعم", page: "restaurants", icon: "compass" },
-  { href: "reviews.html", label: "التقييمات", page: "reviews", icon: "message" },
   { href: "about.html", label: "من نحن", page: "about", icon: "info" },
 ];
 
@@ -765,7 +764,7 @@ function renderBottomNav() {
     { href: "index.html", label: "الرئيسية", ic: "house", on: page === "home" },
     { href: "restaurants.html", label: "استكشف", ic: "compass", on: page === "restaurants" || page === "restaurant" },
     null,
-    { href: "reviews.html", label: "التقييمات", ic: "message", on: page === "reviews" },
+    { href: "index.html#top", label: "الأفضل", ic: "star", on: false },
     { href: "about.html", label: "من نحن", ic: "info", on: page === "about" },
   ];
   nav.innerHTML = `<ul class="mx-auto grid h-16 max-w-md grid-cols-5 items-stretch px-1">
@@ -809,7 +808,6 @@ function renderFooter() {
         <ul class="space-y-2 text-[15px] text-ink/80">
           <li><a href="index.html" class="hover:text-leaf">الرئيسية</a></li>
           <li><a href="restaurants.html" class="hover:text-leaf">استكشف المطاعم</a></li>
-          <li><a href="reviews.html" class="hover:text-leaf">التقييمات</a></li>
           <li><a href="about.html" class="hover:text-leaf">من نحن</a></li>
           <li><a href="add-restaurant.html" class="font-semibold text-leaf hover:text-forest">أضف مطعمك</a></li>
         </ul>
